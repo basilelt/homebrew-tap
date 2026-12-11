@@ -48,19 +48,24 @@ jobs:
       - name: Cask
         if: runner.os == 'macOS'
         run: |
-          cask="$(brew --repository basilelt/tap)/Casks/overseer.rb"
-          if [ ! -f "$cask" ]; then
-            echo "no cask yet"
-            exit 0
-          fi
-          if [ "$(uname -m)" = x86_64 ] && ! grep -Eq 'on_intel|arch: :x86_64' "$cask"; then
-            echo "arm64-only cask: nothing to install on Intel"
-            exit 0
-          fi
-          brew audit --strict --online --cask basilelt/tap/overseer
-          brew install --cask basilelt/tap/overseer
-          spctl --assess --type execute --verbose=4 /Applications/Overseer.app
-          brew uninstall --cask --zap overseer
+          check() {
+            local token=$1 app=$2 cask
+            cask="$(brew --repository basilelt/tap)/Casks/$token.rb"
+            if [ ! -f "$cask" ]; then
+              echo "no $token cask yet"
+              return 0
+            fi
+            if [ "$(uname -m)" = x86_64 ] && ! grep -Eq 'on_intel|arch: :x86_64' "$cask"; then
+              echo "arm64-only $token cask: nothing to install on Intel"
+              return 0
+            fi
+            brew audit --strict --online --cask "basilelt/tap/$token"
+            brew install --cask "basilelt/tap/$token"
+            spctl --assess --type execute --verbose=4 "/Applications/$app.app"
+            brew uninstall --cask --zap "$token"
+          }
+          check overseer Overseer
+          check hairychat HairyChat
 
   publish:
     needs: test
