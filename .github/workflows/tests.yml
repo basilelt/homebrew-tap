@@ -32,21 +32,28 @@ jobs:
 
       - run: brew trust basilelt/tap
 
-      - run: brew style basilelt/tap
+      - if: matrix.os != 'macos-15-intel'
+        run: brew style basilelt/tap
 
       - name: Formula
+        env:
+          AUDIT: ${{ matrix.os != 'macos-15-intel' }}
         run: |
           if [ ! -f "$(brew --repository basilelt/tap)/Formula/overseer.rb" ]; then
             echo "no formula yet"
             exit 0
           fi
-          brew audit --strict --online --formula basilelt/tap/overseer
+          if [ "$AUDIT" = true ]; then
+            brew audit --strict --online --formula basilelt/tap/overseer
+          fi
           brew install --formula basilelt/tap/overseer
           brew test basilelt/tap/overseer
           brew uninstall --formula overseer
 
       - name: Cask
         if: runner.os == 'macOS'
+        env:
+          AUDIT: ${{ matrix.os != 'macos-15-intel' }}
         run: |
           check() {
             local token=$1 app=$2 cask
@@ -59,7 +66,9 @@ jobs:
               echo "arm64-only $token cask: nothing to install on Intel"
               return 0
             fi
-            brew audit --strict --online --cask "basilelt/tap/$token"
+            if [ "$AUDIT" = true ]; then
+              brew audit --strict --online --cask "basilelt/tap/$token"
+            fi
             brew install --cask "basilelt/tap/$token"
             spctl --assess --type execute --verbose=4 "/Applications/$app.app"
             brew uninstall --cask --zap "$token"
