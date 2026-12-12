@@ -1,6 +1,6 @@
 cask "hairychat" do
-  version "2.11.6-hairy.4"
-  sha256 "dfd59893c539a7bc22d35c00c0b7e5325499c2b70028a8dc58cff7877d5c7bcc"
+  version "2.11.6-hairy.5"
+  sha256 "df814ceb270bc0f5070a676b223914fa20f250b495597b2a2391422c42a9dea3"
 
   url "https://github.com/basilelt/hairychat/releases/download/v#{version}/HairyChat-#{version}-macos.zip"
   name "HairyChat"
