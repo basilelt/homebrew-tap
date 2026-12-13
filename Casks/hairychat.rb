@@ -1,16 +1,14 @@
 cask "hairychat" do
-  version "2.11.6-hairy.6"
-  sha256 "f0116f62c363ca397a0277a12bf2631526455eb6c44b15e17b82a2dfdc57ce3e"
+  version "2.11.6,358007"
+  sha256 "03da521d53db07817087b1576fcb63806e812a795242c86563eaf11ad80f59f0"
 
-  url "https://github.com/basilelt/hairychat/releases/download/v#{version}/HairyChat-#{version}-macos.zip"
+  url "https://github.com/basilelt/hairychat/releases/download/v#{version.csv.first}-hairy.#{version.csv.second.to_i % 100}/HairyChat-#{version.csv.first}-hairy.#{version.csv.second.to_i % 100}-macos.zip"
   name "HairyChat"
   desc "Matrix client, a FluffyChat fork"
   homepage "https://github.com/basilelt/hairychat"
 
   livecheck do
-    url :url
-    regex(/^v?(\d+(?:\.\d+)+-hairy\.\d+)$/i)
-    strategy :github_latest
+    skip "Bumped by the HairyChat release workflow"
   end
 
   auto_updates true
