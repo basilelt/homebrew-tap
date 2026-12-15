@@ -1,15 +1,15 @@
 cask "overseer" do
   arch arm: "aarch64", intel: "x86_64"
 
-  version "0.40.1"
+  version "0.40.2"
 
   on_arm do
-    sha256 "aa246b15f1c6d0223475a11924d1ec92d49f410293548a2c22d5d78028e82685"
+    sha256 "34016f2725f491512a7ba3827484697346a9d31eba51eec83b77da09ef63159d"
 
     url "https://github.com/basilelt/overseer/releases/download/v#{version}/Overseer_#{version}_aarch64.dmg"
   end
   on_intel do
-    sha256 "2be8756b0054b2495766b5e39a59472a9824ded0dcaa5ba84a9da892414dce6d"
+    sha256 "b020c9194a91da3635589de2f044a9e133ec4a3fe8accc2efd77055033822f6b"
 
     url "https://github.com/basilelt/overseer/releases/download/v#{version}/Overseer_#{version}_x64.dmg"
   end
