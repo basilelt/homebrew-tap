@@ -1,6 +1,6 @@
 cask "hairychat" do
-  version "2.12.0,358208"
-  sha256 "dc879da1dc58898b38c3a02963a764fad413b9836a848216261c191307fb52df"
+  version "2.12.0,358209"
+  sha256 "d6e06e857b3e2914589e6aa341d6b82bbd8146c951270b8a24e4c6eb6605f8eb"
 
   hairy = version.csv.second.to_i % 100
   url "https://github.com/basilelt/hairychat/releases/download/v#{version.csv.first}-hairy.#{hairy}/HairyChat-#{version.csv.first}-hairy.#{hairy}-macos.zip"
