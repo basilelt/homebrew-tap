@@ -12,11 +12,8 @@ The formula and cask are updated automatically by each Overseer release.
 
 ## mistral-vibe for Intel Macs
 
-`.github/workflows/build-vibe-intel.yml` builds mistral-vibe and all its dependencies as macOS x86_64 wheels every Monday, and publishes them as a `vibe-X.Y.Z` release when PyPI has a new version. Install them with:
-
 ```sh
-./scripts/install-vibe-intel.sh            # latest
-./scripts/install-vibe-intel.sh 1.2.3      # specific version
+brew install basilelt/tap/mistral-vibe
 ```
 
-Requires `gh` and `uv`.
+[mistral-vibe](https://github.com/mistralai/mistral-vibe) for macOS x86_64, built every Monday by `.github/workflows/build-vibe-intel.yml` when PyPI has a new version. The release bundles a standalone Python and all wheels, so installing needs no compiler and no other formula.
