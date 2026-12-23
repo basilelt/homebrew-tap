@@ -1,0 +1,120 @@
+name: Build mistral-vibe (macOS Intel)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "mistral-vibe version (empty = latest on PyPI)"
+        required: false
+  schedule:
+    - cron: "17 4 * * 1"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-vibe-intel
+  cancel-in-progress: false
+
+env:
+  PYTHON_VERSION: "3.14"
+  MACOSX_DEPLOYMENT_TARGET: "13.0"
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    steps:
+      - name: Target version
+        id: v
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+        run: |
+          V="$INPUT_VERSION"
+          if [ -z "$V" ]; then
+            V=$(curl -fsS https://pypi.org/pypi/mistral-vibe/json | python3 -c 'import sys,json;print(json.load(sys.stdin)["info"]["version"])')
+          fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "Version: $V"
+
+      - name: Already published?
+        id: exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: vibe-${{ steps.v.outputs.version }}
+        run: |
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        if: steps.exists.outputs.skip == 'false'
+
+      - name: Rust
+        if: steps.exists.outputs.skip == 'false'
+        run: |
+          if ! command -v rustup >/dev/null; then
+            curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+            export PATH="$HOME/.cargo/bin:$PATH"
+          fi
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
+      - name: OpenSSL (statically linked into cryptography)
+        if: steps.exists.outputs.skip == 'false'
+        run: |
+          brew install openssl@3
+          echo "OPENSSL_DIR=$(brew --prefix openssl@3)" >> "$GITHUB_ENV"
+          echo "OPENSSL_STATIC=1" >> "$GITHUB_ENV"
+
+      - name: Build all wheels
+        if: steps.exists.outputs.skip == 'false'
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          uv venv --python "$PYTHON_VERSION" .build
+          source .build/bin/activate
+          uv pip install pip wheel delocate
+          python -m pip wheel "mistral-vibe==$VERSION" -w raw
+          mkdir -p wheels
+          for w in raw/*.whl; do
+            case "$w" in
+              *-none-any.whl) cp "$w" wheels/ ;;
+              *) delocate-wheel -w wheels "$w" || cp "$w" wheels/ ;;
+            esac
+          done
+          ls -1 wheels
+
+      - name: No arm64 wheel
+        if: steps.exists.outputs.skip == 'false'
+        run: |
+          shopt -s nullglob
+          bad=(wheels/*arm64*.whl wheels/*universal2*.whl)
+          if [ ${#bad[@]} -gt 0 ]; then
+            printf 'Non-Intel wheel: %s\n' "${bad[@]}"
+            exit 1
+          fi
+
+      - name: Offline install test
+        if: steps.exists.outputs.skip == 'false'
+        run: |
+          uv venv --python "$PYTHON_VERSION" .test
+          source .test/bin/activate
+          uv pip install --no-index --find-links wheels mistral-vibe
+          vibe --version
+
+      - name: Publish release
+        if: steps.exists.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          gh release create "vibe-$VERSION" wheels/*.whl \
+            -R "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "mistral-vibe $VERSION (macOS x86_64)" \
+            --notes "Wheels for mistral-vibe $VERSION on macOS Intel. Install: scripts/install-vibe-intel.sh" \
+            --latest=false

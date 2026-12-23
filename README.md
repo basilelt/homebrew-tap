@@ -9,3 +9,14 @@ brew install overseer          # daemon and CLI (macOS, Linux)
 ```
 
 The formula and cask are updated automatically by each Overseer release.
+
+## mistral-vibe for Intel Macs
+
+`.github/workflows/build-vibe-intel.yml` builds mistral-vibe and all its dependencies as macOS x86_64 wheels every Monday, and publishes them as a `vibe-X.Y.Z` release when PyPI has a new version. Install them with:
+
+```sh
+./scripts/install-vibe-intel.sh            # latest
+./scripts/install-vibe-intel.sh 1.2.3      # specific version
+```
+
+Requires `gh` and `uv`.
