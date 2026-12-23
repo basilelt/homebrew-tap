@@ -88,13 +88,13 @@ jobs:
           done
           ls -1 wheels
 
-      - name: No arm64 wheel
+      - name: No arm64-only wheel
         if: steps.exists.outputs.skip == 'false'
         run: |
           shopt -s nullglob
-          bad=(wheels/*arm64*.whl wheels/*universal2*.whl)
+          bad=(wheels/*_arm64.whl)
           if [ ${#bad[@]} -gt 0 ]; then
-            printf 'Non-Intel wheel: %s\n' "${bad[@]}"
+            printf 'arm64-only wheel: %s\n' "${bad[@]}"
             exit 1
           fi
 
