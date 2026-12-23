@@ -3,7 +3,7 @@ class MistralVibe < Formula
   homepage "https://github.com/mistralai/mistral-vibe"
   url "https://github.com/basilelt/homebrew-tap/releases/download/vibe-3.2.9/mistral-vibe-3.2.9-macos-x86_64.tar.gz"
   version "3.2.9"
-  sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+  sha256 "2263243a58ee712690ad4e5c9869e5bc1fbdfd6a9073d6bb23bbdf2908e29d38"
   license "Apache-2.0"
 
   depends_on arch: :x86_64
