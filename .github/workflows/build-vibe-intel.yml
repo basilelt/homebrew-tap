@@ -52,7 +52,8 @@ jobs:
           VERSION: ${{ steps.v.outputs.version }}
         run: |
           asset="mistral-vibe-$VERSION-macos-x86_64.tar.gz"
-          if gh release view "vibe-$VERSION" -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' 2>/dev/null | grep -Fxq "$asset" \
+          assets=$(gh release view "vibe-$VERSION" -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' 2>/dev/null || true)
+          if grep -Fxq "$asset" <<<"$assets" \
             && grep -Fq "/vibe-$VERSION/$asset\"" Formula/mistral-vibe.rb; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
