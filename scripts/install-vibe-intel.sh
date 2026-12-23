@@ -4,10 +4,12 @@ set -euo pipefail
 REPO="${1:-basilelt/homebrew-tap}"
 VERSION="${2:-}"
 
-if [[ -z "${VERSION}" ]]; then
+if [[ -z "${VERSION}" ]]
+then
   TAG=$(gh release list -R "${REPO}" --limit 100 --json tagName,createdAt \
     -q '[.[] | select(.tagName | startswith("vibe-"))] | sort_by(.createdAt) | last | .tagName')
-  if [[ -z "${TAG}" ]]; then
+  if [[ -z "${TAG}" ]]
+  then
     echo "No vibe-* release in ${REPO}" >&2
     exit 1
   fi
