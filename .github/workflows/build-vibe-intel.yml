@@ -10,7 +10,7 @@ on:
     - cron: "17 4 * * 1"
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: build-vibe-intel
@@ -21,9 +21,12 @@ env:
   MACOSX_DEPLOYMENT_TARGET: "13.0"
 
 jobs:
-  build:
-    runs-on: macos-15-intel
-    timeout-minutes: 90
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      skip: ${{ steps.exists.outputs.skip }}
     steps:
       - name: Target version
         id: v
@@ -32,7 +35,7 @@ jobs:
         run: |
           V="$INPUT_VERSION"
           if [ -z "$V" ]; then
-            V=$(curl -fsS https://pypi.org/pypi/mistral-vibe/json | python3 -c 'import sys,json;print(json.load(sys.stdin)["info"]["version"])')
+            V=$(curl -fsS https://pypi.org/pypi/mistral-vibe/json | jq -r .info.version)
           fi
           echo "version=$V" >> "$GITHUB_OUTPUT"
           echo "Version: $V"
@@ -49,11 +52,15 @@ jobs:
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
 
+  build:
+    needs: check
+    if: needs.check.outputs.skip == 'false'
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    steps:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        if: steps.exists.outputs.skip == 'false'
 
       - name: Rust
-        if: steps.exists.outputs.skip == 'false'
         run: |
           if ! command -v rustup >/dev/null; then
             curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal
@@ -64,16 +71,14 @@ jobs:
           rustup default stable
 
       - name: OpenSSL (statically linked into cryptography)
-        if: steps.exists.outputs.skip == 'false'
         run: |
           brew install openssl@3
           echo "OPENSSL_DIR=$(brew --prefix openssl@3)" >> "$GITHUB_ENV"
           echo "OPENSSL_STATIC=1" >> "$GITHUB_ENV"
 
       - name: Build all wheels
-        if: steps.exists.outputs.skip == 'false'
         env:
-          VERSION: ${{ steps.v.outputs.version }}
+          VERSION: ${{ needs.check.outputs.version }}
         run: |
           uv venv --python "$PYTHON_VERSION" .build
           source .build/bin/activate
@@ -89,7 +94,6 @@ jobs:
           ls -1 wheels
 
       - name: No arm64-only wheel
-        if: steps.exists.outputs.skip == 'false'
         run: |
           shopt -s nullglob
           bad=(wheels/*_arm64.whl)
@@ -99,18 +103,34 @@ jobs:
           fi
 
       - name: Offline install test
-        if: steps.exists.outputs.skip == 'false'
         run: |
           uv venv --python "$PYTHON_VERSION" .test
           source .test/bin/activate
           uv pip install --no-index --find-links wheels mistral-vibe
           vibe --version
 
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels
+          path: wheels/*.whl
+          retention-days: 1
+
+  publish:
+    needs: [check, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wheels
+          path: wheels
+
       - name: Publish release
-        if: steps.exists.outputs.skip == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.v.outputs.version }}
+          VERSION: ${{ needs.check.outputs.version }}
         run: |
           gh release create "vibe-$VERSION" wheels/*.whl \
             -R "$GITHUB_REPOSITORY" \
