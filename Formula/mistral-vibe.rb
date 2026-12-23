@@ -11,12 +11,18 @@ class MistralVibe < Formula
 
   def install
     libexec.install "python", "wheels"
-    system libexec/"python/bin/python3", "-m", "venv", libexec/"venv"
-    system libexec/"venv/bin/python", "-m", "pip", "install",
-           "--no-index", "--no-cache-dir", "--disable-pip-version-check",
-           "--find-links", libexec/"wheels", "mistral-vibe==#{version}"
-    rm_r libexec/"wheels"
-    bin.install_symlink libexec/"venv/bin/vibe"
+    bin.write_exec_script libexec/"venv/bin/vibe"
+  end
+
+  post_install_steps do
+    remove "venv", base: :libexec, recursive: true
+    run "python/bin/python3", base: :libexec,
+        args:           ["-m", "venv", "{{libexec}}/venv"],
+        writable_paths: ["venv"], writable_base: :libexec
+    run "venv/bin/python", base: :libexec,
+        args:           ["-m", "pip", "install", "--no-index", "--no-cache-dir",
+                         "--disable-pip-version-check", "--find-links", "{{libexec}}/wheels", "mistral-vibe"],
+        writable_paths: ["venv"], writable_base: :libexec
   end
 
   test do
