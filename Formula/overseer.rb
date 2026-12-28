@@ -4,23 +4,23 @@ class Overseer < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/basilelt/overseer/releases/download/v0.40.4/overseer-0.40.4-aarch64-apple-darwin"
-      sha256 "5b1873fc26da323b69d7d63dbb81c8ea9b9772af186ace973590ee85eb912010"
+      url "https://github.com/basilelt/overseer/releases/download/v0.40.5/overseer-0.40.5-aarch64-apple-darwin"
+      sha256 "c532c586d05329b16ed3a01e56dec5e7f217bacf1b427158d037bbd727f2bb25"
     end
     on_intel do
-      url "https://github.com/basilelt/overseer/releases/download/v0.40.4/overseer-0.40.4-x86_64-apple-darwin"
-      sha256 "5e1a4eaa3b709de4833ebfa6d85737660e077ff61214fefc403ae0252bc32a2d"
+      url "https://github.com/basilelt/overseer/releases/download/v0.40.5/overseer-0.40.5-x86_64-apple-darwin"
+      sha256 "8c21997e4e691bdf661c41ef47b8e7fae6a6f08b152053362150fff3bd0c14f8"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/basilelt/overseer/releases/download/v0.40.4/overseer-0.40.4-aarch64-unknown-linux-musl"
-      sha256 "eaa23c874efd3f08db8978188e20d72466bacfc56c9566902d5076ed756a1e09"
+      url "https://github.com/basilelt/overseer/releases/download/v0.40.5/overseer-0.40.5-aarch64-unknown-linux-musl"
+      sha256 "ce745f8a7131c71c4710a30830f00d0a79a439a5a963e6fac25a80f34c4120dc"
     end
     on_intel do
-      url "https://github.com/basilelt/overseer/releases/download/v0.40.4/overseer-0.40.4-x86_64-unknown-linux-musl"
-      sha256 "b18b90f926d9453f8240ae7e29cfcda1c85fd6b9a53af914b2e8dbcd5b1e6cd7"
+      url "https://github.com/basilelt/overseer/releases/download/v0.40.5/overseer-0.40.5-x86_64-unknown-linux-musl"
+      sha256 "67eaac93a9069f4d3e8a096df9ba1725a141824e19fb304467fb99bb944d671a"
     end
   end
 
